@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+    <title>Storylab</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+    <h1>Storylab</h1>
+    <form id="parameters">
+        <label for="name">Имя героя</label>
+        <input id="name" name="name" maxlength="40" placeholder="Лина" required>
+
+        <label for="traits">Характер</label>
+        <input id="traits" name="traits" maxlength="80" placeholder="Смелая, любопытная" required>
+
+        <label for="genre">Жанр</label>
+        <select id="genre" name="genre">
+            <option value="ADVENTURE">Приключения</option>
+            <option value="MYSTERY">Детектив</option>
+            <option value="SCI_FI">Фантастика</option>
+        </select>
+
+        <label for="place">Место действия</label>
+        <input id="place" name="place" maxlength="60" placeholder="Речная переправа"
+               aria-describedby="place-hint" required>
+        <small id="place-hint">Например, речная переправа или горный приют.</small>
+
+        <label for="length">Длина</label>
+        <select id="length" name="length">
+            <option value="SHORT">Короткая · 50–80 слов</option>
+            <option value="STANDARD" selected>Стандартная · 100–200 слов</option>
+            <option value="LONG">Длинная · 250–400 слов</option>
+        </select>
+
+        <button type="submit">Создать историю</button>
+        <p id="error" role="alert" hidden></p>
+    </form>
+
+    <label for="story">Текст истории</label>
+    <textarea id="story" rows="12" placeholder="Здесь появится история. Текст можно редактировать."
+              aria-describedby="count"></textarea>
+    <output id="count" for="story" aria-live="polite"></output>
+</main>
+</body>
+</html>
