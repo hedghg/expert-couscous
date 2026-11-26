@@ -32,32 +32,50 @@ story.addEventListener("input", () => {
     updateCount();
 });
 
-form.addEventListener("submit", (event) => {
+async function generate(fields) {
+    if (window.Storylab) {
+        return JSON.parse(window.Storylab.generate(
+            fields.get("name"), fields.get("traits"), fields.get("place"),
+            fields.get("genre"), fields.get("length"),
+        ));
+    }
+
+    if (location.protocol === "file:") {
+        return { error: "Запустите Storylab на компьютере и откройте адрес из терминала." };
+    }
+
+    const response = await fetch("/generate", { method: "POST", body: new URLSearchParams(fields) });
+    const text = await response.text();
+    return response.ok ? { story: text } : { error: text };
+}
+
+const submit = form.querySelector('button[type="submit"]');
+form.addEventListener("submit", async (event) => {
     event.preventDefault();
     error.hidden = true;
-
-    if (!window.Storylab) {
-        error.textContent = "Для генерации откройте эту страницу в приложении Storylab для Android.";
-        error.hidden = false;
-        return;
-    }
 
     if (edited && story.value.trim() && !window.confirm("Заменить отредактированный текст новой историей?")) {
         return;
     }
 
-    const fields = new FormData(form);
-    const result = JSON.parse(window.Storylab.generate(
-        fields.get("name"), fields.get("traits"), fields.get("place"),
-        fields.get("genre"), fields.get("length"),
-    ));
-    if (result.error) {
-        error.textContent = result.error;
-        error.hidden = false;
-        return;
-    }
+    submit.disabled = true;
+    story.readOnly = true;
+    try {
+        const result = await generate(new FormData(form));
+        if (result.error) {
+            error.textContent = result.error;
+            error.hidden = false;
+            return;
+        }
 
-    story.value = result.story;
-    edited = false;
-    updateCount();
+        story.value = result.story;
+        edited = false;
+        updateCount();
+    } catch {
+        error.textContent = "Не удалось создать историю. Проверьте, что Storylab запущен, и повторите попытку.";
+        error.hidden = false;
+    } finally {
+        submit.disabled = false;
+        story.readOnly = false;
+    }
 });
